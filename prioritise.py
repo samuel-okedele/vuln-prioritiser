@@ -3,6 +3,7 @@
 Step 1: load a scan export and summarise it.
 Step 2: flag findings on CISA's Known Exploited Vulnerabilities (KEV) list.
 Step 3: add EPSS scores (how likely each CVE is to be exploited in the next 30 days).
+Step 4: combine everything into one risk score and a ranked fix list with SLAs.
 
 Run it with:
     python3 prioritise.py data/sample_scan.csv
@@ -26,6 +27,23 @@ KEV_FILE = "data/cache/kev.json"
 EPSS_URL = "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz"
 EPSS_FILE = "data/cache/epss.csv.gz"
 ONE_DAY = 24 * 60 * 60  # in seconds
+
+# Risk score weights: how many points (out of 100) each signal can add.
+# Change these to match your own organisation's priorities.
+POINTS_KEV = 35          # on CISA KEV: attacks confirmed
+POINTS_RANSOMWARE = 10   # extra if KEV says ransomware gangs use it
+POINTS_EPSS = 25         # x EPSS (0.0 to 1.0): likelihood of exploitation
+POINTS_CVSS = 15         # x CVSS / 10: how bad it could be
+POINTS_CRITICALITY = 10  # x asset criticality / 5: how much the server matters
+POINTS_PRODUCTION = 5    # extra if the server is in Production
+
+# Priority bands: (minimum score, priority, days to fix). Checked from the top down.
+PRIORITIES = [
+    (70, "P1", 3),
+    (50, "P2", 14),
+    (30, "P3", 30),
+    (0, "P4", 90),
+]
 
 
 def load_findings(path):
@@ -92,6 +110,37 @@ def add_epss(findings, epss):
         f["EPSS"] = epss.get(f["CVE ID"], 0.0)  # 0.0 if the CVE has no score yet
 
 
+def risk_score(f):
+    """Work out a 0-100 risk score for one finding by adding up points."""
+    score = 0
+    if f["On KEV"]:
+        score += POINTS_KEV
+    if f["Ransomware Use"] == "Known":
+        score += POINTS_RANSOMWARE
+    score += POINTS_EPSS * f["EPSS"]
+    score += POINTS_CVSS * f["CVSS3.1 Base"] / 10
+    score += POINTS_CRITICALITY * f["Asset Criticality"] / 5
+    if f["Environment"] == "Production":
+        score += POINTS_PRODUCTION
+    if f["Environment"] == "Test":
+        score = score * 0.7  # test servers matter less: keep 70% of the score
+    return round(score)
+
+
+def priority(score):
+    """Turn a score into a priority and an SLA, using the PRIORITIES bands."""
+    for minimum, label, days in PRIORITIES:
+        if score >= minimum:
+            return label, days
+
+
+def add_scores(findings):
+    """Add Risk Score, Priority and Fix Within (days) columns to every finding."""
+    for f in findings:
+        f["Risk Score"] = risk_score(f)
+        f["Priority"], f["Fix Within"] = priority(f["Risk Score"])
+
+
 def summarise(findings):
     """Print a quick overview of the scan."""
     # Only still-open findings matter for prioritisation.
@@ -135,6 +184,28 @@ def summarise(findings):
         print(f"  EPSS {f['EPSS']:>6.1%}  CVSS {f['CVSS3.1 Base']:>4}  {f['CVE ID']:<15} {f['DNS']}  {f['Title']}")
 
 
+def print_ranked(findings):
+    """Print the final fix list: highest risk first."""
+    active = [f for f in findings if f["Status"] == "Active"]
+    ranked = sorted(active, key=lambda f: f["Risk Score"], reverse=True)
+
+    print("\n" + "=" * 100)
+    print("RANKED FIX LIST - highest risk first")
+    print("=" * 100)
+    print(f"{'#':>2}  {'Pri':<3} {'Score':>5} {'Fix in':>7}  {'KEV':<3} {'EPSS':>6} {'CVSS':>4} {'Crit':>4}  {'Host':<14} {'Env':<4} {'CVE':<15}")
+    for number, f in enumerate(ranked, start=1):  # enumerate counts 1, 2, 3... as it loops
+        kev = "Yes" if f["On KEV"] else "-"
+        host = f["DNS"].split(".")[0]  # "web-prod-01.example.local" -> "web-prod-01"
+        print(f"{number:>2}  {f['Priority']:<3} {f['Risk Score']:>5} {f['Fix Within']:>4} d  "
+              f"{kev:<3} {f['EPSS']:>6.1%} {f['CVSS3.1 Base']:>4} {f['Asset Criticality']:>4}  "
+              f"{host:<14} {f['Environment'][:4]:<4} {f['CVE ID']:<15}")
+
+    print("\nFindings per priority:")
+    by_priority = Counter(f["Priority"] for f in ranked)
+    for minimum, label, days in PRIORITIES:
+        print(f"  {label} (fix within {days} days): {by_priority[label]}")
+
+
 def main():
     if len(sys.argv) != 2:
         print("Usage: python3 prioritise.py <scan.csv>")
@@ -146,7 +217,9 @@ def main():
     download(EPSS_URL, EPSS_FILE, "EPSS scores")
     epss = load_epss()
     add_epss(findings, epss)
+    add_scores(findings)
     summarise(findings)
+    print_ranked(findings)
 
 
 # This line means "only run main() when the file is run directly".
