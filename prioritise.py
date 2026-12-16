@@ -4,6 +4,7 @@ Step 1: load a scan export and summarise it.
 Step 2: flag findings on CISA's Known Exploited Vulnerabilities (KEV) list.
 Step 3: add EPSS scores (how likely each CVE is to be exploited in the next 30 days).
 Step 4: combine everything into one risk score and a ranked fix list with SLAs.
+Step 5: save the ranked list as a CSV report in output/.
 
 Run it with:
     python3 prioritise.py data/sample_scan.csv
@@ -17,6 +18,7 @@ import sys  # gives us access to the command-line arguments
 import time  # the current time, to work out how old the KEV copy is
 import urllib.request  # downloads files from the internet
 from collections import Counter  # counts how many times each value appears
+from datetime import date, timedelta  # today's date, and adding days to a date
 
 # CISA's official, public feed of vulnerabilities attackers are exploiting.
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
@@ -206,6 +208,34 @@ def print_ranked(findings):
         print(f"  {label} (fix within {days} days): {by_priority[label]}")
 
 
+def write_report(findings, folder="output"):
+    """Save the ranked fix list as a CSV file and return its path."""
+    active = [f for f in findings if f["Status"] == "Active"]
+    ranked = sorted(active, key=lambda f: f["Risk Score"], reverse=True)
+    today = date.today()
+
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, f"fix_list_{today}.csv")  # e.g. output/fix_list_2026-12-16.csv
+    columns = ["Rank", "Priority", "Risk Score", "Fix Within (days)", "Due Date", "Overdue",
+               "DNS", "IP", "Environment", "Asset Criticality", "CVE ID", "Title",
+               "CVSS3.1 Base", "EPSS", "On KEV", "Ransomware Use", "First Detected"]
+
+    with open(path, "w", newline="", encoding="utf-8") as out:
+        writer = csv.writer(out)
+        writer.writerow(columns)  # the header row
+        for number, f in enumerate(ranked, start=1):
+            # The SLA clock starts when the finding was first detected.
+            first_seen = date.fromisoformat(f["First Detected"])  # "2026-11-02" -> a date
+            due = first_seen + timedelta(days=f["Fix Within"])
+            writer.writerow([number, f["Priority"], f["Risk Score"], f["Fix Within"], due,
+                             "Yes" if due < today else "No",
+                             f["DNS"], f["IP"], f["Environment"], f["Asset Criticality"],
+                             f["CVE ID"], f["Title"], f["CVSS3.1 Base"], round(f["EPSS"], 4),
+                             "Yes" if f["On KEV"] else "No", f["Ransomware Use"],
+                             f["First Detected"]])
+    return path
+
+
 def main():
     if len(sys.argv) != 2:
         print("Usage: python3 prioritise.py <scan.csv>")
@@ -220,6 +250,8 @@ def main():
     add_scores(findings)
     summarise(findings)
     print_ranked(findings)
+    path = write_report(findings)
+    print(f"\nReport saved: {path}  (open it in Excel or Numbers)")
 
 
 # This line means "only run main() when the file is run directly".
