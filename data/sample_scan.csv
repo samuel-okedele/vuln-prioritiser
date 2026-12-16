@@ -1,0 +1,27 @@
+IP,DNS,OS,Environment,Asset Criticality,Title,Severity,CVE ID,CVSS3.1 Base,First Detected,Last Detected,Status
+192.0.2.10,web-prod-01.example.local,Ubuntu 22.04,Production,5,Apache Log4j Remote Code Execution (Log4Shell),5,CVE-2021-44228,10.0,2026-11-02,2026-12-14,Active
+192.0.2.11,web-prod-02.example.local,Ubuntu 22.04,Production,5,Spring Framework Remote Code Execution (Spring4Shell),5,CVE-2022-22965,9.8,2026-11-20,2026-12-14,Active
+192.0.2.12,web-prod-03.example.local,Ubuntu 22.04,Production,4,Sudo Heap-Based Buffer Overflow (Baron Samedit),4,CVE-2021-3156,7.8,2026-10-15,2026-12-14,Active
+192.0.2.12,web-prod-03.example.local,Ubuntu 22.04,Production,4,OpenSSH Terrapin Prefix Truncation Attack,3,CVE-2023-48795,5.9,2026-09-01,2026-12-14,Active
+192.0.2.20,vpn-gw-01.example.local,PAN-OS 10.2,Production,5,Palo Alto PAN-OS GlobalProtect Command Injection,5,CVE-2024-3400,10.0,2026-12-10,2026-12-14,Active
+192.0.2.21,vpn-gw-02.example.local,FortiOS 6.0,Production,5,Fortinet FortiOS SSL VPN Path Traversal,5,CVE-2018-13379,9.8,2026-08-12,2026-12-14,Active
+192.0.2.22,netscaler-01.example.local,Citrix NetScaler 13.1,Production,5,Citrix NetScaler Session Token Leakage (Citrix Bleed),5,CVE-2023-4966,9.4,2026-11-28,2026-12-14,Active
+192.0.2.30,dc-01.example.local,Windows Server 2019,Production,5,Netlogon Elevation of Privilege (Zerologon),5,CVE-2020-1472,10.0,2026-12-01,2026-12-14,Active
+192.0.2.30,dc-01.example.local,Windows Server 2019,Production,5,Windows Print Spooler Remote Code Execution (PrintNightmare),4,CVE-2021-34527,8.8,2026-10-20,2026-12-14,Active
+192.0.2.32,file-srv-01.example.local,Windows Server 2012 R2,Production,3,Microsoft SMBv1 Remote Code Execution (EternalBlue),5,CVE-2017-0144,8.1,2026-07-04,2026-12-14,Active
+192.0.2.33,rds-01.example.local,Windows Server 2008 R2,Production,3,Remote Desktop Services Remote Code Execution (BlueKeep),5,CVE-2019-0708,9.8,2026-06-18,2026-12-14,Active
+198.51.100.10,wiki-01.example.local,Ubuntu 20.04,Production,3,Atlassian Confluence OGNL Injection,5,CVE-2022-26134,9.8,2026-11-11,2026-12-14,Active
+198.51.100.11,mft-01.example.local,Windows Server 2019,Production,4,MOVEit Transfer SQL Injection,5,CVE-2023-34362,9.8,2026-12-05,2026-12-14,Active
+198.51.100.12,edge-rtr-01.example.local,Cisco IOS XE 17.9,Production,5,Cisco IOS XE Web UI Privilege Escalation,5,CVE-2023-20198,10.0,2026-12-12,2026-12-14,Active
+198.51.100.20,lb-prod-01.example.local,Ubuntu 22.04,Production,4,HTTP/2 Rapid Reset Denial of Service,3,CVE-2023-44487,7.5,2026-10-02,2026-12-14,Active
+198.51.100.21,legacy-web-01.example.local,CentOS 7,Production,2,OpenSSL Heartbeat Information Disclosure (Heartbleed),4,CVE-2014-0160,7.5,2026-05-21,2026-12-14,Active
+198.51.100.22,app-prod-01.example.local,RHEL 8,Production,4,curl SOCKS5 Heap Buffer Overflow,4,CVE-2023-38545,9.8,2026-11-03,2026-12-14,Active
+198.51.100.23,app-prod-02.example.local,RHEL 8,Production,4,OpenSSL X.400 Address Type Confusion,4,CVE-2023-0286,7.4,2026-10-09,2026-12-14,Active
+198.51.100.23,app-prod-02.example.local,RHEL 8,Production,4,OpenSSL BN_mod_sqrt Infinite Loop,3,CVE-2022-0778,7.5,2026-09-15,2026-12-14,Active
+203.0.113.10,dev-web-01.example.local,Ubuntu 22.04,Test,2,Apache Log4j Remote Code Execution (Log4Shell),5,CVE-2021-44228,10.0,2026-11-02,2026-12-14,Active
+203.0.113.11,dev-app-01.example.local,RHEL 8,Test,1,curl SOCKS5 Heap Buffer Overflow,4,CVE-2023-38545,9.8,2026-11-03,2026-12-14,Active
+203.0.113.12,wks-0451.example.local,Windows 11,Production,2,Microsoft Office and Windows HTML Remote Code Execution,4,CVE-2023-36884,8.8,2026-11-14,2026-12-14,Active
+203.0.113.13,wks-0452.example.local,Windows 11,Production,2,Windows SmartScreen Security Feature Bypass,4,CVE-2024-21412,8.1,2026-12-02,2026-12-14,Active
+203.0.113.20,old-intranet.example.local,Windows Server 2012 R2,Production,2,SSL/TLS Birthday Attack on 64-bit Block Ciphers (SWEET32),3,CVE-2016-2183,7.5,2026-03-10,2026-12-14,Active
+203.0.113.20,old-intranet.example.local,Windows Server 2012 R2,Production,2,TLS Logjam Weak Diffie-Hellman Groups,2,CVE-2015-4000,3.7,2026-03-10,2026-12-14,Active
+203.0.113.22,mail-01.example.local,Ubuntu 22.04,Production,3,OpenSSH Terrapin Prefix Truncation Attack,3,CVE-2023-48795,5.9,2026-09-01,2026-12-14,Fixed

@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Never commit real scan data - only the made-up samples in data/
+data/real/
+*.real.csv
+
+# Generated output
+output/
+
+.DS_Store
