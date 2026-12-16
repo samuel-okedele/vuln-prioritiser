@@ -11,3 +11,6 @@ data/real/
 output/
 
 .DS_Store
+
+# Downloaded public data (re-downloaded automatically)
+data/cache/
